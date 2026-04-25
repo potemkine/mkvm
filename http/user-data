@@ -1,0 +1,24 @@
+#cloud-config
+autoinstall:
+  version: 1
+  locale: fr_FR
+  keyboard:
+    layout: fr
+  network:
+    network:
+      version: 2
+      ethernets:
+        enp0s3:
+          dhcp4: true
+  storage:
+    layout:
+      name: direct
+  identity:
+    hostname: ubuntu-packer
+    username: stag
+    password: "$6$gRDvyxP11AJtV.ap$dFFvbEohFJyqVMhtB1h8T8q2oTETCRbFV6RbSFcIWz3Crctg4ppNt2yHr1mo1hxO/a2ogcz1ffNQfAgtLEUEl1"   # generate with: openssl passwd -6 packer
+  ssh:
+    install-server: true
+    allow-pw: true
+  late-commands:
+    - echo 'stag ALL=(ALL) NOPASSWD:ALL' > /target/etc/sudoers.d/stag

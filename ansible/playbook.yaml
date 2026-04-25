@@ -1,0 +1,57 @@
+- name: configuration VM stag
+  hosts: all
+  become: true
+
+  environment:
+    http_proxy: http://proxy.infra.dgfip:3128
+    https_proxy: http://proxy.infra.dgfip:3128
+  tasks:
+    - name: Mount VBox additions
+      ansible.posix.mount:
+        path: /mnt/
+        src: /home/stag/VBoxGuestAdditions.iso
+        fstype: iso9660
+        opts: ro,noauto
+        state: mounted
+    - name: Update apt cache
+      apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install guest additions
+      script: /mnt/VBoxLinuxAdditions.run
+
+    - name: Update apt cache
+      apt:
+        update_cache: true
+    - name: Install packages
+      apt:
+        name:
+          - bzip2
+          - tar
+          - curl
+          - git
+          - vim
+          - htop
+          - unzip
+          - gcc
+          - make
+          - perl
+        state: present
+
+    - name: Set timezone
+      community.general.timezone:
+        name: Europe/Paris
+
+    - name: Ajout proxy apt
+      copy:
+        dest: "/etc/apt/apt.conf.d/99proxy"
+        content: |
+          Acquire::http::Proxy "http://proxy.infra.dgfip:3128";
+          Acquire::https::Proxy "http://proxy.infra.dgfip:3128";
+
+    - name: Démarrage daemon ssh
+      service:
+        name: ssh
+        enabled: true
+        state: started
